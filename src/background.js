@@ -10,8 +10,14 @@ runtime.runtime.onInstalled.addListener(() => {
 });
 
 runtime.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId === 'view-as-markdown' && tab.url) {
-    const markdownUrl = `https://into.md/${encodeURIComponent(tab.url)}`;
-    runtime.tabs.create({ url: markdownUrl });
-  }
+  if (info.menuItemId !== 'view-as-markdown') return;
+
+  // tab.url is only filled in when the extension has the "tabs" permission or
+  // host access to the page, which this extension does not request. The click
+  // data always carries pageUrl, so read that first.
+  const pageUrl = info.pageUrl || tab?.url;
+  if (!pageUrl) return;
+
+  const markdownUrl = `https://into.md/${encodeURIComponent(pageUrl)}`;
+  runtime.tabs.create({ url: markdownUrl });
 });
